@@ -8,6 +8,10 @@
 // still hold at least 10 SOL of real reserve with net buy flow and momentum that
 // is present but not exhausted, then exit fast (tight stop, quick take-profit,
 // trailing exit, confirmation window). One probe per mint, never an add.
+// Revision 2026-12-15: the probe age window narrows from 900 to 700 slots.
+// A dev sweep of exit/selectivity variants found every age cap from 500 to
+// 800 slots beating 900 on net PnL, doubled-fee PnL and leave-one-out PnL,
+// so older mints were diluting the scalp; 700 sits mid-plateau.
 //
 // The final window is six unseen hours and needs at least 20 round trips on
 // distinct coins, so if entries fall behind the pace that reaches that count,
@@ -22,7 +26,7 @@ import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.
 const STAKE_LAMPORTS = (LAMPORTS_PER_SOL * 50n) / 100n; // 0.50 SOL target probe (the 1%-of-reserve cap usually binds first)
 const MIN_BUY_LAMPORTS = (LAMPORTS_PER_SOL * 2n) / 100n; // 0.02 SOL floor (> guardrail 0.01)
 const MIN_AGE_SLOTS = 100;
-const MAX_AGE_SLOTS = 900; // only probe mints created within this window
+const MAX_AGE_SLOTS = 700; // only probe mints created within this window; dev sweep 2026-12-15: ages 500-800 all beat 900 (plateau), 700 best dev PnL/fee2x/leave-one-out
 const MIN_TRADES = 8;
 const MIN_BUY_SHARE = 0.60; // buys / (buys + sells) by SOL volume since creation
 const MIN_REAL_RESERVE_SOL = 10; // curve must hold real SOL (also lifts the size cap)
